@@ -40,6 +40,18 @@ src/
 The brief allows Redux Toolkit or Zustand. Zustand is a few lines to set up,
 needs no Provider, and each store is just a hook, which suits a small app.
 
+## Validation rules
+
+- **Name**: letters, spaces, `.`, `'` and `-`; at least 2 characters.
+- **Card number**: spaces added every 4 digits. Visa (starts with 4) and Mastercard (51-55) are 16 digits, Amex (34/37) is 15. Must pass the Luhn checksum.
+- **Expiry**: MM/YY, month 01-12, not in the past (valid until the end of the month).
+- **CVV**: 3 digits, or 4 for Amex.
+- **Amount**: more than 0, up to 2 decimals, with INR or USD.
+
+Errors show per field as you type or when you leave a field. Pay stays disabled until every field is valid.
+
+Test cards: Visa `4242 4242 4242 4242`, Mastercard `5555 5555 5555 4444`, Amex `3782 8224 6310 005`.
+
 ## Assumptions
 
 - Frontend-only mock gateway; no real card data leaves the browser.
@@ -48,7 +60,7 @@ needs no Provider, and each store is just a hook, which suits a small app.
 ## Progress
 
 - [x] Project setup and folder structure
-- [ ] Payment form with real-time validation
+- [x] Payment form with real-time validation
 - [ ] Live card preview
 - [ ] Mock gateway and payment lifecycle
 - [ ] Retry logic (max 3 attempts)
