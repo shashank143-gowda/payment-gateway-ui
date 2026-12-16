@@ -53,9 +53,11 @@ export const MAX_ATTEMPTS = 3;
  * @property {number} amount
  * @property {'INR'|'USD'} currency
  * @property {string} status         one of PAYMENT_STATUS
- * @property {number} attempts
+ * @property {number} attempts       1 to MAX_ATTEMPTS
  * @property {string} cardLast4
  * @property {string} cardType       one of CARD_TYPE
- * @property {string} timestamp      ISO date string
- * @property {string} [failureReason]
+ * @property {string} createdAt      ISO date of the first attempt
+ * @property {string} timestamp      ISO date of the latest attempt
+ * @property {string|null} reference      bank reference on success
+ * @property {string|null} failureReason  friendly message on failure
  */

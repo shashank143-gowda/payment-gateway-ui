@@ -2,6 +2,7 @@
 // components/, hooks/, utils/, services/ and store/.
 import Header from './components/Header.jsx';
 import CheckoutPanel from './components/CheckoutPanel.jsx';
+import TransactionHistory from './components/TransactionHistory.jsx';
 
 export default function App() {
   return (
@@ -9,14 +10,11 @@ export default function App() {
       <Header />
 
       <main className="layout">
-        {/* Left column: payment form (card preview comes next commit) */}
+        {/* Left column: card preview, form and status screens */}
         <CheckoutPanel />
 
-        {/* Right column: transaction history (coming in a later commit) */}
-        <section className="panel" aria-labelledby="history-heading">
-          <h2 id="history-heading">Transaction history</h2>
-          <p className="muted">No transactions yet.</p>
-        </section>
+        {/* Right column: saved transaction history */}
+        <TransactionHistory />
       </main>
 
       <footer className="footer">

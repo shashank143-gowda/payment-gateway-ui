@@ -83,6 +83,14 @@ A card-shaped preview updates live as you type: number, name and expiry. Its col
 - Every retry reuses the **same transaction ID** from `crypto.randomUUID()`, so the gateway and the history see one payment, not three.
 - "Edit card details" or "Start a new payment" goes back to the form and starts a new transaction with a new ID.
 
+## Transaction history
+
+- Every finished transaction is listed with its ID, amount, status and time, newest first.
+- The list is saved in `localStorage` (Zustand `persist` middleware, key `payment-gateway-history`), so it survives a page refresh.
+- Retries update the same row because the history is keyed by transaction ID (`upsertTransaction` in `src/utils/history.js`).
+- Click a row to open a details dialog: full ID, card, attempts, start and last-updated time, bank reference or failure reason. Escape or Close returns focus to the row.
+- Only the history is saved. A payment that was processing during a refresh is not restored, so the app never gets stuck.
+
 ## Why not Razorpay or Stripe
 
 The brief does not allow third-party payment SDKs, so payments go to a mock gateway in `src/services/`.
@@ -99,6 +107,6 @@ The brief does not allow third-party payment SDKs, so payments go to a mock gate
 - [x] Live card preview
 - [x] Mock gateway and payment lifecycle
 - [x] Retry logic (max 3 attempts)
-- [ ] Transaction history (localStorage)
+- [x] Transaction history (localStorage)
 - [ ] Accessibility and responsive polish
 - [ ] Deployment (Vercel)

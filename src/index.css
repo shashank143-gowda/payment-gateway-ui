@@ -393,3 +393,56 @@ h1, h2, h3 { margin: 0 0 0.25rem; line-height: 1.25; }
   padding: 0.6rem 0.8rem;
 }
 .status .btn + .btn { margin-top: 0; }
+
+/* ---------- Transaction history ---------- */
+.history__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; }
+.history__count {
+  font-size: 0.75rem; font-weight: 700; color: var(--primary-dark);
+  background: #f1efff; border-radius: 999px; padding: 0.1rem 0.6rem;
+}
+.history__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; max-height: 560px; overflow-y: auto; }
+.history__item {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  background: #fbfbfe;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, transform 0.1s;
+}
+.history__item:hover { border-color: #c9c3ff; background: #f6f5ff; }
+.history__item:active { transform: scale(0.99); }
+.history__main, .history__side { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+.history__side { align-items: flex-end; }
+.history__amount { font-weight: 700; }
+.history__meta { font-size: 0.75rem; color: var(--muted); }
+
+.empty { text-align: center; padding: 1.5rem 0.5rem; }
+.empty__icon { font-size: 2rem; }
+
+.pill { font-size: 0.7rem; font-weight: 700; padding: 0.15rem 0.55rem; border-radius: 999px; white-space: nowrap; }
+.pill--success { background: #e3f7ee; color: #0d6b4c; }
+.pill--failed { background: #fde8e8; color: #a3161c; }
+.pill--timeout { background: #fff2dc; color: #92400e; }
+
+/* ---------- Details dialog ---------- */
+.details {
+  width: min(440px, calc(100vw - 2rem));
+  border: none;
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  box-shadow: 0 24px 60px rgba(23, 26, 44, 0.3);
+  color: var(--text);
+}
+.details::backdrop { background: rgba(23, 26, 44, 0.45); backdrop-filter: blur(2px); }
+.details__head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.details__head h3 { margin: 0; font-size: 1.1rem; }
+.details__amount { font-size: 1.75rem; font-weight: 800; margin: 0.5rem 0 0; letter-spacing: -0.02em; }
+.details__close { width: 100%; margin-top: 1rem; }
