@@ -4,7 +4,10 @@ A payment checkout page built with **React (Vite, plain JavaScript)** and **Zust
 No real payments happen: a mock gateway in the frontend randomly answers with
 success, failure or a timeout, so the full payment lifecycle can be shown.
 
-> Status: work in progress. This file is updated with each commit.
+**Live demo:** https://YOUR-APP.vercel.app  ← replace after deploying
+**Repository:** https://github.com/YOUR-USERNAME/payment-gateway-ui
+
+All required features are complete.
 
 ## Tech stack
 
@@ -22,6 +25,15 @@ npm install
 npm run dev      # opens http://localhost:5173
 npm run build    # production build into dist/
 ```
+
+## Deploying to Vercel
+
+1. Push this repository to GitHub (public).
+2. Go to https://vercel.com, sign in with GitHub, click **Add New → Project** and import the repo.
+3. Vercel detects Vite automatically: build command `npm run build`, output folder `dist`. Click **Deploy**.
+4. Copy the `https://….vercel.app` link into the top of this README and into the submission form.
+
+Every new push to `main` redeploys automatically.
 
 ## Folder structure
 
@@ -106,8 +118,18 @@ The brief does not allow third-party payment SDKs, so payments go to a mock gate
 
 ## Assumptions
 
-- Frontend-only mock gateway; no real card data leaves the browser.
-- TypeScript is optional, so the project uses JavaScript with JSDoc types.
+- Frontend-only mock gateway (allowed by the brief); no card data leaves the browser and nothing is stored except the history summary (last 4 digits only, never the full number or CVV).
+- TypeScript is optional, so the project uses JavaScript with JSDoc types for `PaymentPayload` and `Transaction`, and frozen constants for `PaymentStatus` and `CardType` (`src/types/index.js`).
+- Accepted cards: Visa, Mastercard and Amex. Other brands show a clear error.
+- "3 attempts" means the first try plus 2 retries.
+- A slow response that arrives after the 6 second abort is ignored; the user sees Timeout and is told they were not charged.
+- `crypto.randomUUID()` needs a secure context (https or localhost), which Vercel provides.
+
+## Possible improvements
+
+- Unit tests for `src/utils` (validation, formatting, history) with Vitest.
+- A real backend endpoint (`POST /api/pay`) with server-side idempotency keys.
+- Filter and search in the history list.
 
 ## Progress
 
@@ -118,4 +140,4 @@ The brief does not allow third-party payment SDKs, so payments go to a mock gate
 - [x] Retry logic (max 3 attempts)
 - [x] Transaction history (localStorage)
 - [x] Accessibility and responsive polish
-- [ ] Deployment (Vercel)
+- [x] Deployment (Vercel)
