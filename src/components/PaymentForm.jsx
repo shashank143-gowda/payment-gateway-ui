@@ -7,12 +7,12 @@ import { CURRENCIES } from '../types/index.js';
 import { getCvvLength } from '../utils/cardUtils.js';
 import { formatMoney } from '../utils/formatMoney.js';
 
-export default function PaymentForm({ form, onSubmit, disabled }) {
+export default function PaymentForm({ form, onSubmit, disabled, offline }) {
   const { values, cardType, isValid, visibleError, handleChange, handleFocus, handleBlur } = form;
 
   function handleSubmit(event) {
     event.preventDefault(); // stop the browser from reloading the page
-    if (!isValid || disabled) return; // guard against double submission
+    if (!isValid || disabled || offline) return; // guard against double submission
     onSubmit(values);
   }
 
@@ -103,13 +103,22 @@ export default function PaymentForm({ form, onSubmit, disabled }) {
         </div>
       </div>
 
-      <button type="submit" className="btn btn--primary" disabled={!isValid || disabled}>
+      <button
+        type="submit"
+        className="btn btn--primary"
+        disabled={!isValid || disabled || offline}
+        aria-describedby="pay-note"
+      >
         <span aria-hidden="true">🔒</span> Pay{' '}
         {values.amount ? formatMoney(values.amount, values.currency) : ''}
       </button>
-      {!isValid && (
-        <p className="form-note">Fill in all fields correctly to enable Pay.</p>
-      )}
+      <p id="pay-note" className="form-note">
+        {offline
+          ? 'You are offline. Reconnect to pay.'
+          : isValid
+            ? 'Demo payment. No real money will be charged.'
+            : 'Fill in all fields correctly to enable Pay.'}
+      </p>
     </form>
   );
 }

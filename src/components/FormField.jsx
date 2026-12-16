@@ -20,6 +20,7 @@ export default function FormField({ id, label, error, hint, children, ...inputPr
           id={id}
           className="field__input"
           aria-invalid={error ? 'true' : 'false'}
+          aria-required="true"
           aria-describedby={describedBy}
           {...inputProps}
         />
@@ -32,7 +33,8 @@ export default function FormField({ id, label, error, hint, children, ...inputPr
         </p>
       )}
       {error && (
-        <p id={errorId} className="field__error" role="alert">
+        // aria-live="polite": screen readers read the error without interrupting typing
+        <p id={errorId} className="field__error" aria-live="polite">
           {error}
         </p>
       )}

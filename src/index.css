@@ -446,3 +446,47 @@ h1, h2, h3 { margin: 0 0 0.25rem; line-height: 1.25; }
 .details__head h3 { margin: 0; font-size: 1.1rem; }
 .details__amount { font-size: 1.75rem; font-weight: 800; margin: 0.5rem 0 0; letter-spacing: -0.02em; }
 .details__close { width: 100%; margin-top: 1rem; }
+
+/* ---------- Accessibility and small screens ---------- */
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -100px;
+  z-index: 100;
+  background: var(--primary);
+  color: #fff;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.skip-link:focus { top: 0.75rem; }
+main:focus { outline: none; }
+
+.summary dt { white-space: nowrap; }
+
+.offline {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 10px;
+  background: #fff4e5;
+  color: #7a3a00;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+/* Bigger tap targets on touch screens */
+@media (pointer: coarse) {
+  .chip { padding: 0.5rem 0.9rem; }
+  .field__input { min-height: 48px; }
+}
+
+/* Very narrow phones: stack expiry/CVV and amount/currency less tightly */
+@media (max-width: 360px) {
+  .form-row, .form-row--amount { grid-template-columns: 1fr; }
+}
+
+/* Windows high contrast mode: keep borders visible */
+@media (forced-colors: active) {
+  .btn, .chip, .history__item, .field__input { border: 1px solid CanvasText; }
+}

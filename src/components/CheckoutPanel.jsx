@@ -1,12 +1,14 @@
 // CheckoutPanel: the left column.
 // - Idle: card preview + test cards + form
 // - Processing / Success / Failed / Timeout: the matching StatusScreen
+import { useEffect, useRef } from 'react';
 import CardPreview from './CardPreview.jsx';
 import PaymentForm from './PaymentForm.jsx';
 import TestCardHint from './TestCardHint.jsx';
 import StatusScreen from './StatusScreen.jsx';
 import { usePaymentForm } from '../hooks/usePaymentForm.js';
 import { usePayment } from '../hooks/usePayment.js';
+import { useOnlineStatus } from '../hooks/useOnlineStatus.js';
 import { usePaymentStore } from '../store/paymentStore.js';
 import { PAYMENT_STATUS } from '../types/index.js';
 
@@ -17,7 +19,16 @@ export default function CheckoutPanel() {
   const transactionId = usePaymentStore((s) => s.transactionId);
   const result = usePaymentStore((s) => s.result);
 
+  const online = useOnlineStatus();
   const isIdle = status === PAYMENT_STATUS.IDLE;
+
+  // Focus management: when the user comes BACK to the form from a result
+  // screen, put focus on the first field so they keep their place.
+  const wasIdle = useRef(true);
+  useEffect(() => {
+    if (isIdle && !wasIdle.current) document.getElementById('cardholderName')?.focus();
+    wasIdle.current = isIdle;
+  }, [isIdle]);
 
   // Retry with the same details. usePayment keeps the same transaction ID.
   function handleRetry() {
@@ -47,7 +58,12 @@ export default function CheckoutPanel() {
             focusedField={form.focusedField}
           />
           <TestCardHint onPick={form.fillTestCard} disabled={!isIdle} />
-          <PaymentForm form={form} onSubmit={pay} disabled={!isIdle} />
+          {!online && (
+            <p className="offline" role="alert">
+              You are offline. Check your connection; your details are kept.
+            </p>
+          )}
+          <PaymentForm form={form} onSubmit={pay} disabled={!isIdle} offline={!online} />
         </>
       ) : (
         <StatusScreen

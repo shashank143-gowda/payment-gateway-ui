@@ -91,6 +91,15 @@ A card-shaped preview updates live as you type: number, name and expiry. Its col
 - Click a row to open a details dialog: full ID, card, attempts, start and last-updated time, bank reference or failure reason. Escape or Close returns focus to the row.
 - Only the history is saved. A payment that was processing during a refresh is not restored, so the app never gets stuck.
 
+## Accessibility and responsiveness
+
+- Tested at **375px** (phone) and **1280px** (desktop). One column on phones, two from 900px.
+- Every input has a visible `<label>`. Errors are linked with `aria-describedby`, marked `aria-invalid`, and read out politely with `aria-live`.
+- Focus management: each result screen focuses its heading; going back to the form focuses the first field; the details dialog returns focus to the row that opened it.
+- Skip link, visible focus rings, `prefers-reduced-motion` support, larger tap targets on touch screens and Windows high-contrast support.
+- The card preview is `aria-hidden` because it repeats the form.
+- Offline detection: a banner appears and Pay is disabled while offline; typed details are kept.
+
 ## Why not Razorpay or Stripe
 
 The brief does not allow third-party payment SDKs, so payments go to a mock gateway in `src/services/`.
@@ -108,5 +117,5 @@ The brief does not allow third-party payment SDKs, so payments go to a mock gate
 - [x] Mock gateway and payment lifecycle
 - [x] Retry logic (max 3 attempts)
 - [x] Transaction history (localStorage)
-- [ ] Accessibility and responsive polish
+- [x] Accessibility and responsive polish
 - [ ] Deployment (Vercel)

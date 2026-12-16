@@ -7,9 +7,13 @@ import TransactionHistory from './components/TransactionHistory.jsx';
 export default function App() {
   return (
     <div className="app">
+      {/* Skip link: keyboard users can jump straight to the form */}
+      <a className="skip-link" href="#main">
+        Skip to payment
+      </a>
       <Header />
 
-      <main className="layout">
+      <main id="main" className="layout" tabIndex={-1}>
         {/* Left column: card preview, form and status screens */}
         <CheckoutPanel />
 
