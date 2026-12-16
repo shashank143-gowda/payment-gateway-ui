@@ -64,6 +64,18 @@ No real card is needed and no money is charged. Click a test card button above t
 
 A card-shaped preview updates live as you type: number, name and expiry. Its colour changes with the card brand, it flips to the back while the CVV field has focus, and the flip is turned off for users who prefer reduced motion. It is `aria-hidden` because screen readers already read the form itself.
 
+## Payment lifecycle
+
+`Idle -> Processing -> Success | Failed | Timeout`
+
+- `src/services/mockGateway.js` is the pretend bank. `processPayment(payload, signal)` returns a Promise and picks an outcome at random: **success ~60%** (after ~2s), **failed ~25%** (after ~2s, with a reason such as "Insufficient funds"), or a **slow reply ~15%** (answers after 8s).
+- `src/services/paymentService.js` cancels the request after **6 seconds** with an `AbortController`, so the slow reply becomes **Timeout**.
+- Errors are split into three types: **declined** (the gateway said no), **timeout** and **network** (offline or unexpected error). Users only see friendly sentences from `src/utils/errorMessages.js`, never raw error objects.
+- A transaction ID is created once with `crypto.randomUUID()` and sent with the payment.
+- Double payments are blocked: Pay is disabled while processing, and the hook ignores a second click.
+- While processing, the page warns before refresh or close, and after ~3.5s shows "Still waiting for the bank".
+- After each state change, focus moves to the new screen's heading.
+
 ## Why not Razorpay or Stripe
 
 The brief does not allow third-party payment SDKs, so payments go to a mock gateway in `src/services/`.
@@ -78,7 +90,7 @@ The brief does not allow third-party payment SDKs, so payments go to a mock gate
 - [x] Project setup and folder structure
 - [x] Payment form with real-time validation
 - [x] Live card preview
-- [ ] Mock gateway and payment lifecycle
+- [x] Mock gateway and payment lifecycle
 - [ ] Retry logic (max 3 attempts)
 - [ ] Transaction history (localStorage)
 - [ ] Accessibility and responsive polish

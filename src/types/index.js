@@ -23,6 +23,16 @@ export const CARD_TYPE = Object.freeze({
 /** Currencies offered in the amount selector. */
 export const CURRENCIES = Object.freeze(['INR', 'USD']);
 
+/** Kinds of error, so the UI can explain a bank decline differently from a lost connection. */
+export const ERROR_TYPE = Object.freeze({
+  DECLINED: 'declined', // the gateway answered "no" (e.g. insufficient funds)
+  TIMEOUT: 'timeout', // no answer within 6 seconds
+  NETWORK: 'network', // could not reach the gateway at all
+});
+
+/** The frontend gives up waiting after this many milliseconds. */
+export const REQUEST_TIMEOUT_MS = 6000;
+
 /** Maximum attempts (first try + retries) for one transaction. */
 export const MAX_ATTEMPTS = 3;
 

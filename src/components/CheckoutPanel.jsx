@@ -1,38 +1,56 @@
-// CheckoutPanel: the left column. It owns the form hook so the live card
-// preview and the form read the same values.
-import { useState } from 'react';
+// CheckoutPanel: the left column.
+// - Idle: card preview + test cards + form
+// - Processing / Success / Failed / Timeout: the matching StatusScreen
 import CardPreview from './CardPreview.jsx';
 import PaymentForm from './PaymentForm.jsx';
 import TestCardHint from './TestCardHint.jsx';
+import StatusScreen from './StatusScreen.jsx';
 import { usePaymentForm } from '../hooks/usePaymentForm.js';
+import { usePayment } from '../hooks/usePayment.js';
+import { usePaymentStore } from '../store/paymentStore.js';
+import { PAYMENT_STATUS } from '../types/index.js';
 
 export default function CheckoutPanel() {
   const form = usePaymentForm();
-  const [message, setMessage] = useState('');
+  const { status, pay, reset } = usePayment();
+  const current = usePaymentStore((s) => s.current);
+  const transactionId = usePaymentStore((s) => s.transactionId);
+  const result = usePaymentStore((s) => s.result);
 
-  // Temporary: the real payment call arrives with the mock gateway (commit 4).
-  function handleSubmit() {
-    setMessage('Form is valid. Payment processing is added in the next step.');
+  const isIdle = status === PAYMENT_STATUS.IDLE;
+
+  // After success, clear the form for the next payment.
+  // After a failure, keep what the user typed so they don't retype it.
+  function handleDone() {
+    if (status === PAYMENT_STATUS.SUCCESS) form.resetForm();
+    reset();
   }
 
   return (
     <section className="panel panel--checkout" aria-labelledby="pay-heading">
-      <h2 id="pay-heading">Make a payment</h2>
-      <p className="muted">Secure demo checkout</p>
+      <h2 id="pay-heading" className={isIdle ? '' : 'visually-hidden'}>
+        Make a payment
+      </h2>
 
-      <CardPreview
-        values={form.values}
-        cardType={form.cardType}
-        focusedField={form.focusedField}
-      />
-
-      <TestCardHint onPick={form.fillTestCard} disabled={false} />
-
-      <PaymentForm form={form} onSubmit={handleSubmit} disabled={false} />
-      {message && (
-        <p className="form-note" role="status">
-          {message}
-        </p>
+      {isIdle ? (
+        <>
+          <p className="muted">Secure demo checkout</p>
+          <CardPreview
+            values={form.values}
+            cardType={form.cardType}
+            focusedField={form.focusedField}
+          />
+          <TestCardHint onPick={form.fillTestCard} disabled={!isIdle} />
+          <PaymentForm form={form} onSubmit={pay} disabled={!isIdle} />
+        </>
+      ) : (
+        <StatusScreen
+          status={status}
+          current={current}
+          transactionId={transactionId}
+          result={result}
+          onDone={handleDone}
+        />
       )}
     </section>
   );
