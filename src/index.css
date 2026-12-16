@@ -366,3 +366,30 @@ h1, h2, h3 { margin: 0 0 0.25rem; line-height: 1.25; }
   .spinner { animation-duration: 2.5s; }
   .status, .status__icon { animation: none; }
 }
+
+/* ---------- Retry / attempts ---------- */
+.attempt {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--primary-dark);
+  background: #f1efff;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+}
+.attempt__dots { display: inline-flex; gap: 4px; }
+.attempt__dot { width: 8px; height: 8px; border-radius: 50%; background: #d9d5ff; }
+.attempt__dot.is-used { background: var(--primary); }
+.status__final {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #5a1d1d;
+  background: #fff1f1;
+  border: 1px solid #f7caca;
+  border-radius: 10px;
+  padding: 0.6rem 0.8rem;
+}
+.status .btn + .btn { margin-top: 0; }

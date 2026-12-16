@@ -76,6 +76,13 @@ A card-shaped preview updates live as you type: number, name and expiry. Its col
 - While processing, the page warns before refresh or close, and after ~3.5s shows "Still waiting for the bank".
 - After each state change, focus moves to the new screen's heading.
 
+## Retry and idempotency
+
+- On **Failed** or **Timeout**, a Retry button appears with the count, e.g. "Attempt 2 of 3".
+- At most **3 attempts** per transaction (first try + 2 retries). After the 3rd failure, retry is disabled and a final message is shown.
+- Every retry reuses the **same transaction ID** from `crypto.randomUUID()`, so the gateway and the history see one payment, not three.
+- "Edit card details" or "Start a new payment" goes back to the form and starts a new transaction with a new ID.
+
 ## Why not Razorpay or Stripe
 
 The brief does not allow third-party payment SDKs, so payments go to a mock gateway in `src/services/`.
@@ -91,7 +98,7 @@ The brief does not allow third-party payment SDKs, so payments go to a mock gate
 - [x] Payment form with real-time validation
 - [x] Live card preview
 - [x] Mock gateway and payment lifecycle
-- [ ] Retry logic (max 3 attempts)
+- [x] Retry logic (max 3 attempts)
 - [ ] Transaction history (localStorage)
 - [ ] Accessibility and responsive polish
 - [ ] Deployment (Vercel)

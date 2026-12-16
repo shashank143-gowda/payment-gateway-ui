@@ -3,7 +3,8 @@
 // just a hook. Redux Toolkit would also work, but is heavier for an app this size.
 //
 // The store holds the payment lifecycle (idle -> processing -> success/failed/timeout)
-// and the details of the current transaction. Retry and history come next.
+// and the details of the current transaction. A retry calls startAttempt again:
+// the transaction ID stays the same and only the attempt count goes up.
 import { create } from 'zustand';
 import { PAYMENT_STATUS } from '../types/index.js';
 

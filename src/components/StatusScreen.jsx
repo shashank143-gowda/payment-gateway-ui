@@ -1,11 +1,12 @@
 // StatusScreen: shows the right screen for the current payment status.
 // Each result screen focuses its heading (useFocusOnMount) so keyboard and
 // screen-reader users land on the result instead of losing their place.
-import { PAYMENT_STATUS, CARD_TYPE } from '../types/index.js';
+import { PAYMENT_STATUS, CARD_TYPE, MAX_ATTEMPTS } from '../types/index.js';
 import { formatMoney } from '../utils/formatMoney.js';
 import { CARD_LABELS } from '../utils/cardUtils.js';
 import { useFocusOnMount } from '../hooks/useFocusOnMount.js';
 import { useSlowHint } from '../hooks/useSlowHint.js';
+import AttemptBadge from './AttemptBadge.jsx';
 
 function PaymentSummary({ current, transactionId }) {
   if (!current) return null;
@@ -30,8 +31,9 @@ function PaymentSummary({ current, transactionId }) {
   );
 }
 
-function ProcessingView({ current }) {
-  const headingRef = useFocusOnMount('processing');
+function ProcessingView({ current, attempt }) {
+  // Re-focus on every attempt so a retry is announced too.
+  const headingRef = useFocusOnMount(`processing-${attempt}`);
   const slow = useSlowHint(true);
   return (
     <div className="status status--processing">
@@ -40,6 +42,7 @@ function ProcessingView({ current }) {
         Processing payment…
       </h2>
       {current && <p className="status__amount">{formatMoney(current.amount, current.currency)}</p>}
+      {attempt > 1 && <AttemptBadge attempt={attempt} />}
       {/* role=status: screen readers announce this text when it changes */}
       <p className="muted" role="status">
         {slow
@@ -50,7 +53,7 @@ function ProcessingView({ current }) {
   );
 }
 
-function SuccessView({ current, transactionId, result, onDone }) {
+function SuccessView({ current, transactionId, result, attempt, onDone }) {
   const headingRef = useFocusOnMount('success');
   return (
     <div className="status status--success">
@@ -59,6 +62,7 @@ function SuccessView({ current, transactionId, result, onDone }) {
         Payment successful
       </h2>
       <p className="muted">Bank reference: <span className="mono">{result?.reference}</span></p>
+      {attempt > 1 && <p className="muted">Succeeded on attempt {attempt} of {MAX_ATTEMPTS}.</p>}
       <PaymentSummary current={current} transactionId={transactionId} />
       <button type="button" className="btn btn--primary" onClick={onDone}>
         Make another payment
@@ -67,28 +71,61 @@ function SuccessView({ current, transactionId, result, onDone }) {
   );
 }
 
-function FailureView({ status, current, transactionId, result, onDone }) {
+function FailureView({
+  status,
+  current,
+  transactionId,
+  result,
+  attempt,
+  canRetry,
+  attemptsExhausted,
+  onRetry,
+  onDone,
+}) {
   const isTimeout = status === PAYMENT_STATUS.TIMEOUT;
-  const headingRef = useFocusOnMount(status);
+  const headingRef = useFocusOnMount(`${status}-${attempt}`);
+  const title = attemptsExhausted
+    ? 'Payment could not be completed'
+    : isTimeout
+      ? 'Payment timed out'
+      : 'Payment failed';
+
   return (
     <div className={`status ${isTimeout ? 'status--timeout' : 'status--failed'}`}>
       <div className="status__icon" aria-hidden="true">{isTimeout ? '⏱' : '✕'}</div>
       <h2 ref={headingRef} tabIndex={-1}>
-        {isTimeout ? 'Payment timed out' : 'Payment failed'}
+        {title}
       </h2>
+      <AttemptBadge attempt={attempt} />
       <p className="status__message" role="alert">
         {result?.message}
       </p>
+      {attemptsExhausted && (
+        <p className="status__final">
+          You have used all {MAX_ATTEMPTS} attempts for this payment. Retry is disabled.
+          Please use a different card or try again later. You have not been charged.
+        </p>
+      )}
       <PaymentSummary current={current} transactionId={transactionId} />
+
+      <button
+        type="button"
+        className="btn btn--primary"
+        onClick={onRetry}
+        disabled={!canRetry}
+        aria-disabled={!canRetry}
+      >
+        {canRetry ? `Retry payment (attempt ${attempt + 1} of ${MAX_ATTEMPTS})` : 'No retries left'}
+      </button>
       <button type="button" className="btn btn--secondary" onClick={onDone}>
-        Back to payment form
+        {attemptsExhausted ? 'Start a new payment' : 'Edit card details'}
       </button>
     </div>
   );
 }
 
-export default function StatusScreen({ status, current, transactionId, result, onDone }) {
-  const props = { status, current, transactionId, result, onDone };
+export default function StatusScreen(props) {
+  const { status } = props;
   switch (status) {
     case PAYMENT_STATUS.PROCESSING:
       return <ProcessingView {...props} />;

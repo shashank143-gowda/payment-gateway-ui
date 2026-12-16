@@ -12,15 +12,21 @@ import { PAYMENT_STATUS } from '../types/index.js';
 
 export default function CheckoutPanel() {
   const form = usePaymentForm();
-  const { status, pay, reset } = usePayment();
+  const { status, attempt, canRetry, attemptsExhausted, pay, reset } = usePayment();
   const current = usePaymentStore((s) => s.current);
   const transactionId = usePaymentStore((s) => s.transactionId);
   const result = usePaymentStore((s) => s.result);
 
   const isIdle = status === PAYMENT_STATUS.IDLE;
 
+  // Retry with the same details. usePayment keeps the same transaction ID.
+  function handleRetry() {
+    pay(form.values);
+  }
+
   // After success, clear the form for the next payment.
   // After a failure, keep what the user typed so they don't retype it.
+  // Going back to the form starts a NEW transaction (new ID, attempts back to 0).
   function handleDone() {
     if (status === PAYMENT_STATUS.SUCCESS) form.resetForm();
     reset();
@@ -49,6 +55,10 @@ export default function CheckoutPanel() {
           current={current}
           transactionId={transactionId}
           result={result}
+          attempt={attempt}
+          canRetry={canRetry}
+          attemptsExhausted={attemptsExhausted}
+          onRetry={handleRetry}
           onDone={handleDone}
         />
       )}
