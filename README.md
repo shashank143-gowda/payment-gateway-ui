@@ -50,7 +50,23 @@ needs no Provider, and each store is just a hook, which suits a small app.
 
 Errors show per field as you type or when you leave a field. Pay stays disabled until every field is valid.
 
-Test cards: Visa `4242 4242 4242 4242`, Mastercard `5555 5555 5555 4444`, Amex `3782 8224 6310 005`.
+## Test cards (no real card needed)
+
+No real card is needed and no money is charged. Click a test card button above the form, or type:
+
+| Brand | Number | CVV | Expiry |
+|---|---|---|---|
+| Visa | 4242 4242 4242 4242 | 123 | any future date |
+| Mastercard | 5555 5555 5555 4444 | 123 | any future date |
+| Amex | 3782 8224 6310 005 | 1234 | any future date |
+
+## Card preview
+
+A card-shaped preview updates live as you type: number, name and expiry. Its colour changes with the card brand, it flips to the back while the CVV field has focus, and the flip is turned off for users who prefer reduced motion. It is `aria-hidden` because screen readers already read the form itself.
+
+## Why not Razorpay or Stripe
+
+The brief does not allow third-party payment SDKs, so payments go to a mock gateway in `src/services/`.
 
 ## Assumptions
 
@@ -61,7 +77,7 @@ Test cards: Visa `4242 4242 4242 4242`, Mastercard `5555 5555 5555 4444`, Amex `
 
 - [x] Project setup and folder structure
 - [x] Payment form with real-time validation
-- [ ] Live card preview
+- [x] Live card preview
 - [ ] Mock gateway and payment lifecycle
 - [ ] Retry logic (max 3 attempts)
 - [ ] Transaction history (localStorage)

@@ -5,9 +5,10 @@ import FormField from './FormField.jsx';
 import CardTypeBadge from './CardTypeBadge.jsx';
 import { CURRENCIES } from '../types/index.js';
 import { getCvvLength } from '../utils/cardUtils.js';
+import { formatMoney } from '../utils/formatMoney.js';
 
 export default function PaymentForm({ form, onSubmit, disabled }) {
-  const { values, cardType, isValid, visibleError, handleChange, handleBlur } = form;
+  const { values, cardType, isValid, visibleError, handleChange, handleFocus, handleBlur } = form;
 
   function handleSubmit(event) {
     event.preventDefault(); // stop the browser from reloading the page
@@ -16,7 +17,7 @@ export default function PaymentForm({ form, onSubmit, disabled }) {
   }
 
   // Props every input shares.
-  const common = { onChange: handleChange, onBlur: handleBlur, disabled };
+  const common = { onChange: handleChange, onFocus: handleFocus, onBlur: handleBlur, disabled };
 
   return (
     <form className="payment-form" onSubmit={handleSubmit} noValidate>
@@ -103,7 +104,8 @@ export default function PaymentForm({ form, onSubmit, disabled }) {
       </div>
 
       <button type="submit" className="btn btn--primary" disabled={!isValid || disabled}>
-        Pay {values.amount ? `${values.currency} ${values.amount}` : ''}
+        <span aria-hidden="true">🔒</span> Pay{' '}
+        {values.amount ? formatMoney(values.amount, values.currency) : ''}
       </button>
       {!isValid && (
         <p className="form-note">Fill in all fields correctly to enable Pay.</p>

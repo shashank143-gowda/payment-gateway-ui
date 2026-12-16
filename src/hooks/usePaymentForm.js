@@ -25,6 +25,8 @@ const INITIAL_VALUES = {
 export function usePaymentForm() {
   const [values, setValues] = useState(INITIAL_VALUES);
   const [touched, setTouched] = useState({});
+  // Which field has focus right now (the card preview flips over for CVV).
+  const [focusedField, setFocusedField] = useState('');
 
   const cardType = detectCardType(values.cardNumber);
 
@@ -63,10 +65,38 @@ export function usePaymentForm() {
     setTouched((prev) => ({ ...prev, [name]: true }));
   }
 
+  /** onFocus: remember the active field. */
+  function handleFocus(event) {
+    setFocusedField(event.target.name);
+  }
+
   /** onBlur: also mark the field touched when the user tabs past it. */
   function handleBlur(event) {
     const { name } = event.target;
+    setFocusedField('');
     setTouched((prev) => ({ ...prev, [name]: true }));
+  }
+
+  /**
+   * Fill the form with a test card (no real card needed for the demo).
+   * Name, expiry and amount are kept if the user already typed them.
+   */
+  function fillTestCard(card) {
+    setValues((prev) => ({
+      ...prev,
+      cardNumber: formatCardNumber(card.number),
+      cvv: card.cvv,
+      cardholderName: prev.cardholderName || 'Test User',
+      expiry: prev.expiry || card.expiry,
+      amount: prev.amount || '499',
+    }));
+    setTouched({
+      cardholderName: true,
+      cardNumber: true,
+      expiry: true,
+      cvv: true,
+      amount: true,
+    });
   }
 
   /** Error to SHOW for a field: only if the user has touched it. */
@@ -83,9 +113,12 @@ export function usePaymentForm() {
     values,
     cardType,
     isValid,
+    focusedField,
     visibleError,
     handleChange,
+    handleFocus,
     handleBlur,
+    fillTestCard,
     resetForm,
   };
 }
