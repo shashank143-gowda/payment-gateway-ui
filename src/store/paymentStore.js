@@ -67,6 +67,9 @@ export const usePaymentStore = create(
       /** Open / close a history item's details. */
       selectTransaction: (id) => set({ selectedTransactionId: id }),
       clearSelection: () => set({ selectedTransactionId: null }),
+
+      /** Delete every saved transaction (also clears localStorage via persist). */
+      clearHistory: () => set({ transactions: [], selectedTransactionId: null }),
     }),
     {
       name: 'payment-gateway-history', // localStorage key
