@@ -130,3 +130,24 @@ export function matchesSearch(txn, query) {
   const amount = Number(txn.amount);
   return String(amount).includes(qNumber) || amount.toFixed(2).includes(qNumber);
 }
+
+/**
+ * One entry per day for the last `days` days (oldest first, today last), for
+ * the history chart. Each day has the same totals as summarizeSince().
+ */
+export function dailyTotals(list, days = 7, now = new Date()) {
+  const today = periodStarts(now).day;
+  const result = [];
+  for (let i = days - 1; i >= 0; i -= 1) {
+    const start = new Date(today);
+    start.setDate(today.getDate() - i);
+    const end = new Date(start);
+    end.setDate(start.getDate() + 1);
+    const inDay = list.filter((txn) => {
+      const when = new Date(txn.createdAt ?? txn.timestamp);
+      return when >= start && when < end;
+    });
+    result.push({ date: start, ...summarizeSince(inDay, start) });
+  }
+  return result;
+}

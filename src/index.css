@@ -35,6 +35,8 @@
   --pill-success-bg: #e3f7ee; --pill-success-text: #0d6b4c;
   --pill-failed-bg: #fde8e8; --pill-failed-text: #a3161c;
   --pill-timeout-bg: #fff2dc; --pill-timeout-text: #92400e;
+  --chart-bar: #5b4bff;
+  --chart-grid: #e4e6f0;
   --radius: 16px;
   --shadow: 0 10px 30px rgba(23, 26, 44, 0.08);
   font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -59,6 +61,8 @@
   --danger: #ff6b70;
   --warning: #f5b454;
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --chart-bar: #8b7dff;
+  --chart-grid: #2a2e47;
   --soft: #1f2238;
   --tint: #262a48;
   --tint-border: #30345a;
@@ -508,6 +512,35 @@ h1, h2, h3 { margin: 0 0 0.25rem; line-height: 1.25; }
 .period-stats__meta strong { color: var(--text); }
 .period-stats__success strong { color: var(--success); }
 .period-stats__rate { font-weight: 600; color: var(--success); }
+/* Last-7-days bar chart */
+.chart { margin: 0 0 1rem; padding: 0.75rem 0.85rem 0.6rem; background: var(--soft); border: 1px solid var(--tint-border); border-radius: 12px; }
+.chart__head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.5rem; }
+.chart__title { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+.chart__total { font-size: 0.75rem; color: var(--muted); }
+.chart__bars { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.chart__col { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.3rem; border-radius: 6px; cursor: default; outline-offset: 0; }
+.chart__plot {
+  width: 100%; height: 72px; display: flex; align-items: flex-end; justify-content: center;
+  border-bottom: 1px solid var(--chart-grid);
+}
+.chart__bar { width: min(22px, 70%); min-height: 3px; background: var(--chart-bar); border-radius: 4px 4px 0 0; transition: opacity 0.15s; }
+.chart__day { font-size: 0.68rem; color: var(--muted); white-space: nowrap; }
+.chart__col:last-child .chart__day { font-weight: 700; color: var(--text); }
+.chart__bars:hover .chart__bar { opacity: 0.55; }
+.chart__col:hover .chart__bar, .chart__col:focus-visible .chart__bar { opacity: 1; }
+.chart__tip {
+  position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); z-index: 5;
+  display: none; flex-direction: column; gap: 0.1rem; min-width: 9.5rem;
+  padding: 0.5rem 0.65rem; font-size: 0.72rem; line-height: 1.35; color: var(--text);
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow);
+  pointer-events: none; white-space: nowrap;
+}
+.chart__col--first .chart__tip { left: 0; transform: none; }
+.chart__col--last .chart__tip { left: auto; right: 0; transform: none; }
+.chart__col:hover .chart__tip, .chart__col:focus-visible .chart__tip { display: flex; }
+.chart__tip strong { font-size: 0.75rem; }
+.chart__tip-amount { font-weight: 700; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .chart__bar { transition: none; } }
 .history__search { margin: 0 0 0.6rem; }
 .history__search-input {
   width: 100%; font: inherit; font-size: 0.875rem; color: var(--text);

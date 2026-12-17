@@ -14,6 +14,7 @@ import {
 import StatusPill from './StatusPill.jsx';
 import TransactionDetails from './TransactionDetails.jsx';
 import TransactionSummary from './TransactionSummary.jsx';
+import TransactionChart from './TransactionChart.jsx';
 
 const FILTERS = ['all', 'success', 'failed', 'timeout'];
 
@@ -60,6 +61,7 @@ export default function TransactionHistory() {
       </div>
 
       {transactions.length > 0 && <TransactionSummary transactions={transactions} />}
+      {transactions.length > 0 && <TransactionChart transactions={transactions} />}
 
       {transactions.length > 0 && (
         <div className="history__search">
