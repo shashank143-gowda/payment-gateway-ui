@@ -7,6 +7,20 @@ so the full payment flow can be tried.
 - **Live demo:** https://payment-gateway-ui-rust.vercel.app/
 - **Repository:** https://github.com/shashank143-gowda/payment-gateway-ui
 
+## Screenshots
+
+**Checkout with live card preview and transaction history**
+
+![Checkout page with live Amex card preview, payment form, totals cards, last 7 days chart and transaction history](docs/screenshots/checkout.png)
+
+| Payment failed (retry with attempt count) | Payment successful (with receipt) |
+|---|---|
+| ![Payment failed screen showing "Insufficient funds", Attempt 1 of 3 and a Retry button](docs/screenshots/payment-failed.png) | ![Payment successful screen showing bank reference, "Succeeded on attempt 2 of 3" and a Download receipt button](docs/screenshots/payment-success.png) |
+
+**Dark mode** (with field validation and the history filtered to failed payments)
+
+![Dark mode showing a field error, totals cards, chart and history filtered by Failed, grouped into Today and Yesterday](docs/screenshots/dark-mode.png)
+
 ## Run it locally
 
 Needs Node.js 20.19 or newer.
