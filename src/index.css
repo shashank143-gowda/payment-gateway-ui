@@ -405,6 +405,12 @@ h1, h2, h3 { margin: 0 0 0.25rem; line-height: 1.25; }
   font: inherit; font-size: 0.75rem; font-weight: 600; color: var(--muted);
   background: none; border: none; padding: 0.2rem 0.3rem; border-radius: 6px; cursor: pointer;
 }
+.history__export {
+  font: inherit; font-size: 0.75rem; font-weight: 600; color: var(--primary-dark);
+  background: none; border: none; padding: 0.2rem 0.3rem; border-radius: 6px; cursor: pointer;
+}
+.history__export:hover:not(:disabled) { text-decoration: underline; }
+.history__export:disabled { opacity: 0.45; cursor: not-allowed; }
 .history__clear:hover { color: #c0392b; text-decoration: underline; }
 .history__clear:focus-visible { outline: 2px solid var(--primary-dark); outline-offset: 2px; }
 /* Today / This week / This month totals (own class names: .summary is used by the status screen) */

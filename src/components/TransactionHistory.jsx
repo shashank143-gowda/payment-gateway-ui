@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { usePaymentStore } from '../store/paymentStore.js';
 import { formatMoney } from '../utils/formatMoney.js';
+import { downloadCsv } from '../utils/exportCsv.js';
 import { formatDateTime, groupByDate, shortId, STATUS_LABELS } from '../utils/history.js';
 import StatusPill from './StatusPill.jsx';
 import TransactionDetails from './TransactionDetails.jsx';
@@ -34,6 +35,15 @@ export default function TransactionHistory() {
         {transactions.length > 0 && (
           <span className="history__actions">
             <span className="history__count">{transactions.length}</span>
+            <button
+              type="button"
+              className="history__export"
+              onClick={() => downloadCsv(visible)}
+              disabled={visible.length === 0}
+              title="Download the transactions shown below as a CSV file"
+            >
+              Export CSV
+            </button>
             <button type="button" className="history__clear" onClick={handleClear}>
               Clear history
             </button>
