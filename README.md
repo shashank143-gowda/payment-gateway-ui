@@ -24,7 +24,17 @@ You need Node.js 20.19 or newer.
 npm install
 npm run dev      # opens http://localhost:5173
 npm run build    # production build into dist/
+npm test         # run the unit tests once (Vitest)
+npm run test:watch  # re-run tests on every save
 ```
+
+## Tests
+
+Unit tests live in `src/utils/__tests__/` and cover the pure helpers:
+card validation (Luhn, expiry, CVV, amount), formatting while typing,
+money formatting, history totals per day / week / month, date groups,
+search, CSV export and the receipt. Dates are passed in, so the tests give
+the same result on any day.
 
 ## Deploying to Vercel
 
@@ -106,6 +116,14 @@ A card-shaped preview updates live as you type: number, name and expiry. Its col
 - **Date groups**: the list is split under Today, Yesterday, Earlier this week, Earlier this month, then by month.
 - **Copy transaction ID** from the details dialog with one click.
 - **Delete** a single transaction from the details dialog, or **Clear history** to remove everything (both ask for confirmation).
+- **Search** by amount, card last 4 digits, transaction ID or bank reference.
+- **Last 7 days chart**: transactions per day, with a tooltip on hover or keyboard focus.
+- **Export CSV** downloads the transactions currently shown (search and filter applied).
+- **Download receipt** for successful payments opens the print dialog; choose "Save as PDF" to keep it.
+
+## Dark mode
+
+The moon / sun button in the header switches between light and dark. The first visit follows the system setting; after that your choice is remembered.
 - Only the history is saved. A payment that was processing during a refresh is not restored, so the app never gets stuck.
 
 ## Accessibility and responsiveness
@@ -132,10 +150,8 @@ The brief does not allow third-party payment SDKs, so payments go to a mock gate
 
 ## Possible improvements
 
-- Unit tests for `src/utils` (validation, formatting, history) with Vitest.
 - A real backend endpoint (`POST /api/pay`) with server-side idempotency keys.
-- Search in the history list (by amount, card last 4 digits or transaction ID).
-- Export the history as CSV.
+- Component tests (React Testing Library) for the form and history panel.
 
 ## Progress
 
