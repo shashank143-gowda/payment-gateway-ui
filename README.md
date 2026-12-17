@@ -5,7 +5,7 @@ No real payments happen: a mock gateway in the frontend randomly answers with
 success, failure or a timeout, so the full payment lifecycle can be shown.
 
 **Live demo:** https://YOUR-APP.vercel.app  ← replace after deploying
-**Repository:** https://github.com/YOUR-USERNAME/payment-gateway-ui
+**Repository:** https://github.com/shashank143-gowda/payment-gateway-ui
 
 All required features are complete.
 
@@ -101,6 +101,11 @@ A card-shaped preview updates live as you type: number, name and expiry. Its col
 - The list is saved in `localStorage` (Zustand `persist` middleware, key `payment-gateway-history`), so it survives a page refresh.
 - Retries update the same row because the history is keyed by transaction ID (`upsertTransaction` in `src/utils/history.js`).
 - Click a row to open a details dialog: full ID, card, attempts, start and last-updated time, bank reference or failure reason. Escape or Close returns focus to the row.
+- **Totals cards** for Today, This week (starts Monday) and This month: number of transactions, how many succeeded with the success rate, and the amount collected from successful payments. INR and USD are totalled separately, never added together.
+- **Filter by status**: All / Success / Failed / Timeout chips, each showing its count.
+- **Date groups**: the list is split under Today, Yesterday, Earlier this week, Earlier this month, then by month.
+- **Copy transaction ID** from the details dialog with one click.
+- **Delete** a single transaction from the details dialog, or **Clear history** to remove everything (both ask for confirmation).
 - Only the history is saved. A payment that was processing during a refresh is not restored, so the app never gets stuck.
 
 ## Accessibility and responsiveness
@@ -129,7 +134,8 @@ The brief does not allow third-party payment SDKs, so payments go to a mock gate
 
 - Unit tests for `src/utils` (validation, formatting, history) with Vitest.
 - A real backend endpoint (`POST /api/pay`) with server-side idempotency keys.
-- Filter and search in the history list.
+- Search in the history list (by amount, card last 4 digits or transaction ID).
+- Export the history as CSV.
 
 ## Progress
 

@@ -15,23 +15,32 @@ export default function TransactionSummary({ transactions }) {
   const summary = useMemo(() => summarizeByPeriod(transactions), [transactions]);
 
   return (
-    <dl className="summary" aria-label="Transaction totals">
+    <dl className="period-stats" aria-label="Transaction totals">
       {PERIODS.map(({ key, label }) => {
         const { count, successCount, totals } = summary[key];
         const currencies = Object.keys(totals);
         return (
-          <div className="summary__card" key={key}>
-            <dt className="summary__label">{label}</dt>
-            <dd className="summary__count">
-              {count} <span className="summary__unit">{count === 1 ? 'txn' : 'txns'}</span>
-            </dd>
-            <dd className="summary__meta">{successCount} successful</dd>
-            <dd className="summary__amount">
+          <div className="period-stats__card" key={key}>
+            <dt className="period-stats__label">{label}</dt>
+            <dd className="period-stats__amount">
               {currencies.length === 0
                 ? '—'
                 : currencies.map((cur) => (
                     <span key={cur}>{formatMoney(totals[cur], cur)}</span>
                   ))}
+            </dd>
+            <dd className="period-stats__meta">
+              <span>
+                <strong>{count}</strong> {count === 1 ? 'transaction' : 'transactions'}
+              </span>
+              <span className="period-stats__success">
+                <strong>{successCount}</strong> successful
+                {count > 0 && (
+                  <span className="period-stats__rate">
+                    {' '}({Math.round((successCount / count) * 100)}%)
+                  </span>
+                )}
+              </span>
             </dd>
           </div>
         );

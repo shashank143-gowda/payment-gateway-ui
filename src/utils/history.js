@@ -80,3 +80,36 @@ export function summarizeByPeriod(list, now = new Date()) {
     month: summarizeSince(list, starts.month),
   };
 }
+
+/**
+ * Which date group a transaction belongs to in the history list:
+ * "Today", "Yesterday", "Earlier this week", "Earlier this month",
+ * or the month name (e.g. "November 2026") for anything older.
+ */
+export function dateGroupLabel(iso, now = new Date()) {
+  const when = new Date(iso);
+  const { day, week, month } = periodStarts(now);
+  const yesterday = new Date(day);
+  yesterday.setDate(day.getDate() - 1);
+  if (when >= day) return 'Today';
+  if (when >= yesterday) return 'Yesterday';
+  if (when >= week) return 'Earlier this week';
+  if (when >= month) return 'Earlier this month';
+  return when.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+}
+
+/**
+ * Split a newest-first list into consecutive date groups, using the time
+ * shown on each row (last update).
+ * @returns {{ label: string, items: import('../types/index.js').Transaction[] }[]}
+ */
+export function groupByDate(list, now = new Date()) {
+  const groups = [];
+  for (const txn of list) {
+    const label = dateGroupLabel(txn.timestamp, now);
+    const last = groups[groups.length - 1];
+    if (last && last.label === label) last.items.push(txn);
+    else groups.push({ label, items: [txn] });
+  }
+  return groups;
+}

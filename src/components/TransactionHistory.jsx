@@ -1,16 +1,25 @@
 // TransactionHistory: the right column. Lists every transaction (one row per
 // transaction ID, retries update the same row). Click a row to see details.
+import { useState } from 'react';
 import { usePaymentStore } from '../store/paymentStore.js';
 import { formatMoney } from '../utils/formatMoney.js';
-import { formatDateTime, shortId, STATUS_LABELS } from '../utils/history.js';
+import { formatDateTime, groupByDate, shortId, STATUS_LABELS } from '../utils/history.js';
 import StatusPill from './StatusPill.jsx';
 import TransactionDetails from './TransactionDetails.jsx';
 import TransactionSummary from './TransactionSummary.jsx';
+
+const FILTERS = ['all', 'success', 'failed', 'timeout'];
 
 export default function TransactionHistory() {
   const transactions = usePaymentStore((s) => s.transactions);
   const selectTransaction = usePaymentStore((s) => s.selectTransaction);
   const clearHistory = usePaymentStore((s) => s.clearHistory);
+  const [filter, setFilter] = useState('all');
+
+  const countFor = (f) =>
+    f === 'all' ? transactions.length : transactions.filter((t) => t.status === f).length;
+  const visible =
+    filter === 'all' ? transactions : transactions.filter((t) => t.status === filter);
 
   const handleClear = () => {
     if (window.confirm('Delete all saved transactions? This cannot be undone.')) {
@@ -21,7 +30,7 @@ export default function TransactionHistory() {
   return (
     <section className="panel" aria-labelledby="history-heading">
       <div className="history__head">
-        <h2 id="history-heading">Transaction history</h2>
+        <h2 id="history-heading" tabIndex={-1}>Transaction history</h2>
         {transactions.length > 0 && (
           <span className="history__actions">
             <span className="history__count">{transactions.length}</span>
@@ -34,36 +43,64 @@ export default function TransactionHistory() {
 
       {transactions.length > 0 && <TransactionSummary transactions={transactions} />}
 
+      {transactions.length > 0 && (
+        <div className="history__filters" role="group" aria-label="Filter by status">
+          {FILTERS.map((f) => (
+            <button
+              key={f}
+              type="button"
+              className={`history__filter${filter === f ? ' history__filter--active' : ''}`}
+              aria-pressed={filter === f}
+              onClick={() => setFilter(f)}
+            >
+              {f === 'all' ? 'All' : STATUS_LABELS[f]}
+              <span className="history__filter-count">{countFor(f)}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
       {transactions.length === 0 ? (
         <div className="empty">
           <span className="empty__icon" aria-hidden="true">🧾</span>
           <p className="muted">No transactions yet. Your payments will appear here.</p>
         </div>
+      ) : visible.length === 0 ? (
+        <p className="muted history__none">
+          No {STATUS_LABELS[filter].toLowerCase()} transactions.
+        </p>
       ) : (
-        <ul className="history__list">
-          {transactions.map((txn) => (
-            <li key={txn.id}>
-              <button
-                type="button"
-                className="history__item"
-                data-txn-id={txn.id}
-                onClick={() => selectTransaction(txn.id)}
-                aria-label={`${formatMoney(txn.amount, txn.currency)}, ${
-                  STATUS_LABELS[txn.status]
-                }, ${formatDateTime(txn.timestamp)}. View details`}
-              >
-                <span className="history__main">
-                  <span className="history__amount">{formatMoney(txn.amount, txn.currency)}</span>
-                  <span className="history__meta mono">#{shortId(txn.id)}</span>
-                </span>
-                <span className="history__side">
-                  <StatusPill status={txn.status} />
-                  <span className="history__meta">{formatDateTime(txn.timestamp)}</span>
-                </span>
-              </button>
-            </li>
+        <div className="history__list">
+          {groupByDate(visible).map((group) => (
+            <section key={`${group.label}-${group.items[0].id}`} className="history__group" aria-label={group.label}>
+              <h3 className="history__group-title">{group.label}</h3>
+              <ul className="history__group-list">
+                {group.items.map((txn) => (
+                  <li key={txn.id}>
+                    <button
+                      type="button"
+                      className="history__item"
+                      data-txn-id={txn.id}
+                      onClick={() => selectTransaction(txn.id)}
+                      aria-label={`${formatMoney(txn.amount, txn.currency)}, ${
+                        STATUS_LABELS[txn.status]
+                      }, ${formatDateTime(txn.timestamp)}. View details`}
+                    >
+                      <span className="history__main">
+                        <span className="history__amount">{formatMoney(txn.amount, txn.currency)}</span>
+                        <span className="history__meta mono">#{shortId(txn.id)}</span>
+                      </span>
+                      <span className="history__side">
+                        <StatusPill status={txn.status} />
+                        <span className="history__meta">{formatDateTime(txn.timestamp)}</span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
           ))}
-        </ul>
+        </div>
       )}
 
       <TransactionDetails />

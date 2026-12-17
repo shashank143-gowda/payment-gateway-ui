@@ -2,7 +2,7 @@
 // Uses the native <dialog> element: showModal() traps focus inside it and the
 // Escape key closes it. When it closes we put focus back on the row the user
 // clicked, so they never lose their place.
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePaymentStore } from '../store/paymentStore.js';
 import { formatMoney } from '../utils/formatMoney.js';
 import { formatDateTime } from '../utils/history.js';
@@ -14,7 +14,9 @@ export default function TransactionDetails() {
   const selectedId = usePaymentStore((s) => s.selectedTransactionId);
   const transactions = usePaymentStore((s) => s.transactions);
   const clearSelection = usePaymentStore((s) => s.clearSelection);
+  const deleteTransaction = usePaymentStore((s) => s.deleteTransaction);
   const dialogRef = useRef(null);
+  const [copied, setCopied] = useState(false);
 
   const txn = transactions.find((t) => t.id === selectedId);
 
@@ -26,11 +28,36 @@ export default function TransactionDetails() {
     if (!txn && dialog.open) dialog.close();
   }, [txn]);
 
+  // Hide the "Copied" message again after a moment, or when another item opens.
+  useEffect(() => {
+    if (!copied) return undefined;
+    const timer = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(timer);
+  }, [copied]);
+  useEffect(() => setCopied(false), [selectedId]);
+
+  async function copyId() {
+    try {
+      await navigator.clipboard.writeText(txn.id);
+      setCopied(true);
+    } catch {
+      // Clipboard can be blocked (e.g. non-HTTPS); the ID is still selectable.
+    }
+  }
+
+  function handleDelete() {
+    if (window.confirm('Delete this transaction from history? This cannot be undone.')) {
+      deleteTransaction(txn.id);
+    }
+  }
+
   // Runs for every way of closing (button, Escape key).
   function handleClose() {
     clearSelection();
-    // Return focus to the history row that opened the dialog.
-    document.querySelector(`[data-txn-id="${selectedId}"]`)?.focus();
+    // Return focus to the history row that opened the dialog. If that row was
+    // just deleted, fall back to the history heading.
+    const row = document.querySelector(`[data-txn-id="${selectedId}"]`);
+    (row ?? document.getElementById('history-heading'))?.focus();
   }
 
   return (
@@ -51,7 +78,20 @@ export default function TransactionDetails() {
           <dl className="summary">
             <div>
               <dt>Transaction ID</dt>
-              <dd className="mono">{txn.id}</dd>
+              <dd className="details__id">
+                <span className="mono">{txn.id}</span>
+                <button
+                  type="button"
+                  className="details__copy"
+                  onClick={copyId}
+                  aria-label="Copy transaction ID"
+                >
+                  {copied ? 'Copied ✓' : 'Copy'}
+                </button>
+                <span className="visually-hidden" aria-live="polite">
+                  {copied ? 'Transaction ID copied' : ''}
+                </span>
+              </dd>
             </div>
             <div>
               <dt>Card</dt>
@@ -88,11 +128,16 @@ export default function TransactionDetails() {
           </dl>
 
           {/* method="dialog" closes the dialog without any JavaScript */}
-          <form method="dialog">
-            <button type="submit" className="btn btn--primary details__close">
-              Close
+          <div className="details__actions">
+            <button type="button" className="btn details__delete" onClick={handleDelete}>
+              Delete
             </button>
-          </form>
+            <form method="dialog">
+              <button type="submit" className="btn btn--primary details__close">
+                Close
+              </button>
+            </form>
+          </div>
         </>
       )}
     </dialog>
