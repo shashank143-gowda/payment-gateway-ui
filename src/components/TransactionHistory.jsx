@@ -5,6 +5,7 @@ import { formatMoney } from '../utils/formatMoney.js';
 import { formatDateTime, shortId, STATUS_LABELS } from '../utils/history.js';
 import StatusPill from './StatusPill.jsx';
 import TransactionDetails from './TransactionDetails.jsx';
+import TransactionSummary from './TransactionSummary.jsx';
 
 export default function TransactionHistory() {
   const transactions = usePaymentStore((s) => s.transactions);
@@ -30,6 +31,8 @@ export default function TransactionHistory() {
           </span>
         )}
       </div>
+
+      {transactions.length > 0 && <TransactionSummary transactions={transactions} />}
 
       {transactions.length === 0 ? (
         <div className="empty">

@@ -37,3 +37,46 @@ export const STATUS_LABELS = {
   processing: 'Processing',
   idle: 'Idle',
 };
+
+/**
+ * Start of today, this week (Monday) and this month, in the user's local time.
+ * @param {Date} now
+ */
+export function periodStarts(now = new Date()) {
+  const day = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const daysSinceMonday = (day.getDay() + 6) % 7; // Sunday = 6, Monday = 0
+  const week = new Date(day);
+  week.setDate(day.getDate() - daysSinceMonday);
+  const month = new Date(now.getFullYear(), now.getMonth(), 1);
+  return { day, week, month };
+}
+
+/**
+ * Totals for one period: how many transactions, how many succeeded, and the
+ * successful amount per currency (INR and USD are never added together).
+ * @param {import('../types/index.js').Transaction[]} list
+ * @param {Date} since
+ */
+export function summarizeSince(list, since) {
+  const summary = { count: 0, successCount: 0, totals: {} };
+  for (const txn of list) {
+    const when = new Date(txn.createdAt ?? txn.timestamp);
+    if (Number.isNaN(when.getTime()) || when < since) continue;
+    summary.count += 1;
+    if (txn.status === 'success') {
+      summary.successCount += 1;
+      summary.totals[txn.currency] = (summary.totals[txn.currency] ?? 0) + Number(txn.amount);
+    }
+  }
+  return summary;
+}
+
+/** Summaries for today, this week and this month. */
+export function summarizeByPeriod(list, now = new Date()) {
+  const starts = periodStarts(now);
+  return {
+    day: summarizeSince(list, starts.day),
+    week: summarizeSince(list, starts.week),
+    month: summarizeSince(list, starts.month),
+  };
+}
