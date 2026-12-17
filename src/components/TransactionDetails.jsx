@@ -8,6 +8,7 @@ import { formatMoney } from '../utils/formatMoney.js';
 import { formatDateTime } from '../utils/history.js';
 import { CARD_LABELS } from '../utils/cardUtils.js';
 import { MAX_ATTEMPTS } from '../types/index.js';
+import { printReceipt } from '../utils/receipt.js';
 import StatusPill from './StatusPill.jsx';
 
 export default function TransactionDetails() {
@@ -128,6 +129,15 @@ export default function TransactionDetails() {
           </dl>
 
           {/* method="dialog" closes the dialog without any JavaScript */}
+          {txn.status === 'success' && (
+            <button
+              type="button"
+              className="btn btn--secondary details__receipt"
+              onClick={() => printReceipt(txn)}
+            >
+              Download receipt
+            </button>
+          )}
           <div className="details__actions">
             <button type="button" className="btn details__delete" onClick={handleDelete}>
               Delete

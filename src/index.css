@@ -504,6 +504,7 @@ h1, h2, h3 { margin: 0 0 0.25rem; line-height: 1.25; }
 .details__head h3 { margin: 0; font-size: 1.1rem; }
 .details__amount { font-size: 1.75rem; font-weight: 800; margin: 0.5rem 0 0; letter-spacing: -0.02em; }
 .details__close { width: 100%; margin-top: 1rem; }
+.details__receipt { width: 100%; margin-top: 1rem; }
 .details__actions { display: grid; grid-template-columns: 1fr 2fr; gap: 0.5rem; align-items: end; }
 .details__actions form { margin: 0; }
 .details__delete { width: 100%; margin-top: 1rem; background: #fff; color: #a3161c; border: 1.5px solid #f5c2c4; }

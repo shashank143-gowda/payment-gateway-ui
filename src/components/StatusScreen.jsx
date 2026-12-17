@@ -6,6 +6,8 @@ import { formatMoney } from '../utils/formatMoney.js';
 import { CARD_LABELS } from '../utils/cardUtils.js';
 import { useFocusOnMount } from '../hooks/useFocusOnMount.js';
 import { useSlowHint } from '../hooks/useSlowHint.js';
+import { usePaymentStore } from '../store/paymentStore.js';
+import { printReceipt } from '../utils/receipt.js';
 import AttemptBadge from './AttemptBadge.jsx';
 
 function PaymentSummary({ current, transactionId }) {
@@ -55,6 +57,8 @@ function ProcessingView({ current, attempt }) {
 
 function SuccessView({ current, transactionId, result, attempt, onDone }) {
   const headingRef = useFocusOnMount('success');
+  // The saved history entry has everything the receipt needs.
+  const txn = usePaymentStore((s) => s.transactions.find((t) => t.id === transactionId));
   return (
     <div className="status status--success">
       <div className="status__icon" aria-hidden="true">✓</div>
@@ -67,6 +71,11 @@ function SuccessView({ current, transactionId, result, attempt, onDone }) {
       <button type="button" className="btn btn--primary" onClick={onDone}>
         Make another payment
       </button>
+      {txn && (
+        <button type="button" className="btn btn--secondary" onClick={() => printReceipt(txn)}>
+          Download receipt
+        </button>
+      )}
     </div>
   );
 }
