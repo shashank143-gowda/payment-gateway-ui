@@ -113,3 +113,20 @@ export function groupByDate(list, now = new Date()) {
   }
   return groups;
 }
+
+/**
+ * Does a transaction match the search box text? Looks at the transaction ID,
+ * bank reference, card last 4 digits and amount ("1250", "1,250.50" and
+ * "₹1,250.50" all match an amount of 1250.5). Case does not matter.
+ */
+export function matchesSearch(txn, query) {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  const text = [txn.id, txn.reference, txn.cardLast4].filter(Boolean).join(' ').toLowerCase();
+  if (text.includes(q)) return true;
+  // Amount: compare digits and the decimal point only, ignoring symbols and commas.
+  const qNumber = q.replace(/[^\d.]/g, '');
+  if (!qNumber) return false;
+  const amount = Number(txn.amount);
+  return String(amount).includes(qNumber) || amount.toFixed(2).includes(qNumber);
+}

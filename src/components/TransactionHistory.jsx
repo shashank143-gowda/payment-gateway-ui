@@ -4,7 +4,13 @@ import { useState } from 'react';
 import { usePaymentStore } from '../store/paymentStore.js';
 import { formatMoney } from '../utils/formatMoney.js';
 import { downloadCsv } from '../utils/exportCsv.js';
-import { formatDateTime, groupByDate, shortId, STATUS_LABELS } from '../utils/history.js';
+import {
+  formatDateTime,
+  groupByDate,
+  matchesSearch,
+  shortId,
+  STATUS_LABELS,
+} from '../utils/history.js';
 import StatusPill from './StatusPill.jsx';
 import TransactionDetails from './TransactionDetails.jsx';
 import TransactionSummary from './TransactionSummary.jsx';
@@ -16,11 +22,13 @@ export default function TransactionHistory() {
   const selectTransaction = usePaymentStore((s) => s.selectTransaction);
   const clearHistory = usePaymentStore((s) => s.clearHistory);
   const [filter, setFilter] = useState('all');
+  const [query, setQuery] = useState('');
 
+  // Search first, then the status filter; chip counts follow the search.
+  const searched = transactions.filter((t) => matchesSearch(t, query));
   const countFor = (f) =>
-    f === 'all' ? transactions.length : transactions.filter((t) => t.status === f).length;
-  const visible =
-    filter === 'all' ? transactions : transactions.filter((t) => t.status === filter);
+    f === 'all' ? searched.length : searched.filter((t) => t.status === f).length;
+  const visible = filter === 'all' ? searched : searched.filter((t) => t.status === filter);
 
   const handleClear = () => {
     if (window.confirm('Delete all saved transactions? This cannot be undone.')) {
@@ -54,6 +62,23 @@ export default function TransactionHistory() {
       {transactions.length > 0 && <TransactionSummary transactions={transactions} />}
 
       {transactions.length > 0 && (
+        <div className="history__search">
+          <label htmlFor="history-search" className="visually-hidden">
+            Search transactions
+          </label>
+          <input
+            id="history-search"
+            type="search"
+            className="history__search-input"
+            placeholder="Search by amount, last 4 digits or ID"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            autoComplete="off"
+          />
+        </div>
+      )}
+
+      {transactions.length > 0 && (
         <div className="history__filters" role="group" aria-label="Filter by status">
           {FILTERS.map((f) => (
             <button
@@ -76,8 +101,10 @@ export default function TransactionHistory() {
           <p className="muted">No transactions yet. Your payments will appear here.</p>
         </div>
       ) : visible.length === 0 ? (
-        <p className="muted history__none">
-          No {STATUS_LABELS[filter].toLowerCase()} transactions.
+        <p className="muted history__none" role="status">
+          {query.trim()
+            ? `No ${filter === 'all' ? '' : `${STATUS_LABELS[filter].toLowerCase()} `}transactions match "${query.trim()}".`
+            : `No ${STATUS_LABELS[filter].toLowerCase()} transactions.`}
         </p>
       ) : (
         <div className="history__list">
